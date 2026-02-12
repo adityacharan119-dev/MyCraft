@@ -47,7 +47,17 @@ export const AIBot: React.FC<AIBotProps> = ({ productType = 'tshirt', onDesignSu
 
   const sendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!input.trim() || !token) return;
+    if (!input.trim()) return;
+
+    const currentToken = localStorage.getItem('token');
+    if (!currentToken) {
+      setMessages(prev => [...prev, {
+        role: 'assistant',
+        content: 'Please log in to use the design assistant.',
+        timestamp: new Date()
+      }]);
+      return;
+    }
 
     const userMessage: Message = {
       role: 'user',
@@ -63,7 +73,7 @@ export const AIBot: React.FC<AIBotProps> = ({ productType = 'tshirt', onDesignSu
       const response = await fetch('/api/ai/chat', {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${token}`,
+          'Authorization': `Bearer ${currentToken}`,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
@@ -72,22 +82,29 @@ export const AIBot: React.FC<AIBotProps> = ({ productType = 'tshirt', onDesignSu
         })
       });
 
-      if (!response.ok) throw new Error('Failed to get response');
+      if (response.status === 401) {
+        throw new Error('Your session has expired. Please log in again.');
+      }
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to get response from server');
+      }
 
       const data = await response.json();
       
       const assistantMessage: Message = {
         role: 'assistant',
-        content: data.response,
+        content: data.response || 'Got your message, processing...',
         timestamp: new Date()
       };
 
       setMessages(prev => [...prev, assistantMessage]);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error sending message:', error);
       const errorMessage: Message = {
         role: 'assistant',
-        content: 'Sorry, I encountered an error. Please try again.',
+        content: error.message || 'Sorry, I encountered an error. Please try again.',
         timestamp: new Date()
       };
       setMessages(prev => [...prev, errorMessage]);
@@ -97,15 +114,28 @@ export const AIBot: React.FC<AIBotProps> = ({ productType = 'tshirt', onDesignSu
   };
 
   const getDesignSuggestions = async () => {
+    const currentToken = localStorage.getItem('token');
+    if (!currentToken) {
+      setMessages(prev => [...prev, {
+        role: 'assistant',
+        content: 'Please log in to get design suggestions.',
+        timestamp: new Date()
+      }]);
+      return;
+    }
+
     setIsLoading(true);
     try {
       const response = await fetch(`/api/ai/suggestions/${productType}`, {
         headers: {
-          'Authorization': `Bearer ${token}`
+          'Authorization': `Bearer ${currentToken}`
         }
       });
 
-      if (!response.ok) throw new Error('Failed to get suggestions');
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to get suggestions');
+      }
 
       const data = await response.json();
       
@@ -120,20 +150,35 @@ export const AIBot: React.FC<AIBotProps> = ({ productType = 'tshirt', onDesignSu
       if (onDesignSuggestion) {
         onDesignSuggestion(data);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error getting suggestions:', error);
+      setMessages(prev => [...prev, {
+        role: 'assistant',
+        content: error.message || 'Failed to get suggestions. Please try again.',
+        timestamp: new Date()
+      }]);
     } finally {
       setIsLoading(false);
     }
   };
 
   const createCustomDesign = async () => {
+    const currentToken = localStorage.getItem('token');
+    if (!currentToken) {
+      setMessages(prev => [...prev, {
+        role: 'assistant',
+        content: 'Please log in to create a design.',
+        timestamp: new Date()
+      }]);
+      return;
+    }
+
     setIsLoading(true);
     try {
       const response = await fetch('/api/ai/create-design', {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${token}`,
+          'Authorization': `Bearer ${currentToken}`,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
@@ -144,7 +189,10 @@ export const AIBot: React.FC<AIBotProps> = ({ productType = 'tshirt', onDesignSu
         })
       });
 
-      if (!response.ok) throw new Error('Failed to create design');
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to create design');
+      }
 
       const data = await response.json();
       
@@ -159,8 +207,13 @@ export const AIBot: React.FC<AIBotProps> = ({ productType = 'tshirt', onDesignSu
       if (onDesignSuggestion) {
         onDesignSuggestion(data.design);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error creating design:', error);
+      setMessages(prev => [...prev, {
+        role: 'assistant',
+        content: error.message || 'Failed to create design. Please try again.',
+        timestamp: new Date()
+      }]);
     } finally {
       setIsLoading(false);
     }

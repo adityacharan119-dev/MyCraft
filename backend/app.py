@@ -371,16 +371,20 @@ def get_fallback_response(message):
     
     message_lower = message.lower()
     
-    if 'color' in message_lower:
-        return 'I recommend trying vibrant colors like navy blue, burgundy, or forest green. These colors work great for custom apparel!'
-    elif 'design' in message_lower:
-        return 'Consider minimalist designs or vintage-inspired graphics. They tend to be timeless and look great on all products.'
-    elif 'size' in message_lower:
-        return 'For t-shirts, I recommend Medium or Large for best fit. For pillows, Large works well with designs. For chains, 18-20 inches is popular.'
-    elif 'price' in message_lower:
-        return 'Our pricing varies based on customization complexity. More custom work means higher prices, but better results!'
+    if 'color' in message_lower or 'colours' in message_lower:
+        return 'I recommend trying vibrant colors like navy blue, burgundy, or forest green. These colors work great for custom apparel! You can also try:\n• Pastel shades (soft pink, mint, lavender)\n• Earth tones (terracotta, olive, sand)\n• Bold neons (hot pink, electric blue, lime)'
+    elif 'design' in message_lower or 'pattern' in message_lower:
+        return 'Consider these design styles:\n• Minimalist designs with bold typography\n• Vintage-inspired graphics\n• Geometric patterns\n• Nature-inspired motifs\n• Abstract art\n• Custom text/monograms\nThey tend to be timeless and look great on all products.'
+    elif 'size' in message_lower or 'fit' in message_lower:
+        return 'Sizing recommendations:\n• T-shirts: Small (S), Medium (M), Large (L), XL, 2XL\n• Pillows: 16"x16", 18"x18", 20"x20" available\n• Chains: 16", 18", 20", 24", 30" lengths\nFor best results, choose based on your preferences and body type.'
+    elif 'price' in message_lower or 'cost' in message_lower:
+        return 'Pricing Structure:\n• Base products: $15-$50\n• Simple customization (+$5-$10)\n• Advanced designs (+$15-$30)\n• Premium materials (+$10-$20)\nMore custom work = higher quality results!'
+    elif 'material' in message_lower or 'fabric' in message_lower:
+        return 'Material options:\n• T-shirts: 100% Cotton, Cotton Blend, Performance Fabric\n• Pillows: Polyester, Cotton, Linen, Fleece\n• Chains: Gold-plated, Silver-plated, Stainless Steel\nEach has different durability and feel qualities.'
+    elif 'help' in message_lower or 'feature' in message_lower or 'can you' in message_lower:
+        return 'I can help you with:\n✓ Design suggestions based on product type\n✓ Color and pattern recommendations\n✓ Size and material guidance\n✓ Custom design creation\n✓ Pricing information\n✓ Customization options\nWhat would you like help with?'
     else:
-        return "I'm here to help with your custom design! What would you like to know about our products or customization options?"
+        return "I'm here to help with your custom design! I can assist with:\n• Choosing colors and patterns\n• Design suggestions\n• Sizing recommendations\n• Material selection\n• Custom design creation\n• Pricing information\n\nWhat would you like help with?"
 
 def get_design_suggestions(product_type):
     """Generate product-specific design suggestions"""
