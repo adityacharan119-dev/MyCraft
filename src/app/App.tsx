@@ -10,6 +10,7 @@ import { Checkout } from './components/Checkout';
 import { Login } from './components/Login';
 import { About } from './components/About';
 import { Contact } from './components/Contact';
+import AIBot from './components/AIBot';
 import { Product } from './data/products';
 import { Toaster } from './components/ui/sonner';
 import { motion } from 'motion/react';
@@ -125,6 +126,8 @@ export default function App() {
         )}
 
         <CursorFollower />
+
+        <AIBot productType={selectedProduct?.type || 'tshirt'} />
 
         <motion.footer
           initial={{ opacity: 0 }}
