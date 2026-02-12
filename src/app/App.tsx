@@ -10,13 +10,14 @@ import { Checkout } from './components/Checkout';
 import { Login } from './components/Login';
 import { About } from './components/About';
 import { Contact } from './components/Contact';
+import AstraLanding from './components/AstraLanding';
 import AIBot from './components/AIBot';
 import { Product } from './data/products';
 import { Toaster } from './components/ui/sonner';
 import { motion } from 'motion/react';
 import { Instagram, Facebook, Twitter, Mail, Heart } from 'lucide-react';
 
-type View = 'catalog' | 'customizer' | 'cart' | 'checkout' | 'login' | 'about' | 'contact';
+type View = 'catalog' | 'customizer' | 'cart' | 'checkout' | 'login' | 'about' | 'contact' | 'astra';
 
 export default function App() {
   const [currentView, setCurrentView] = useState<View>('catalog');
@@ -82,6 +83,10 @@ export default function App() {
         <Header onViewCart={handleViewCart} onNavigateHome={handleReturnHome} onShowLogin={handleShowLogin} onShowAbout={handleShowAbout} onShowContact={handleShowContact} />
         
         <main className="min-h-[calc(100vh-4rem)]">
+          {currentView === 'astra' && (
+            <AstraLanding />
+          )}
+
           {currentView === 'catalog' && (
             <ProductCatalog 
               onSelectProduct={handleSelectProduct} 
