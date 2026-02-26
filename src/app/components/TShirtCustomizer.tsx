@@ -6,6 +6,7 @@ import { Input } from './ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Slider } from './ui/slider';
 import { CustomizationData, useCart } from '../contexts/CartContext';
+import TShirt360Preview from './TShirt360Preview';
 import { ArrowLeft, ShoppingCart, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { motion } from 'motion/react';
@@ -167,14 +168,23 @@ export function TShirtCustomizer({ product, onBack }: TShirtCustomizerProps) {
                 <Sparkles className="h-5 w-5 text-purple-600" />
                 <h3 className="font-semibold text-lg">Live Preview</h3>
               </div>
-              <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-4 md:p-8 flex items-center justify-center">
-                <canvas
-                  ref={canvasRef}
-                  width={500}
-                  height={500}
-                  className="max-w-full h-auto border-2 border-gray-300 rounded-lg shadow-md"
-                />
-              </div>
+                  <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-4 md:p-8 flex items-center justify-center">
+                    {product.type === 'tshirt' ? (
+                      <TShirt360Preview
+                        images={(product as any).images360 || []}
+                        width={500}
+                        height={500}
+                        customization={customization}
+                      />
+                    ) : (
+                      <canvas
+                        ref={canvasRef}
+                        width={500}
+                        height={500}
+                        className="max-w-full h-auto border-2 border-gray-300 rounded-lg shadow-md"
+                      />
+                    )}
+                  </div>
             </div>
           </motion.div>
 

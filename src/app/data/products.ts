@@ -4,6 +4,7 @@ export interface Product {
   type: 'tshirt' | 'pillow' | 'chain' | 'mug' | 'hoodie' | 'necklace' | 'photo-frame' | 'pet-bowl' | 'blanket' | 'cap' | 'sticker';
   basePrice: number;
   image: string;
+  images360?: string[];
   description: string;
   category: 'apparel' | 'jewelry' | 'home-decor' | 'pet-accessories' | 'drinkware' | 'stickers';
   customizationOptions: {
@@ -25,6 +26,8 @@ export const products: Product[] = [
     category: 'apparel',
     basePrice: 699,
     image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=800&h=800&fit=crop',
+    // Optional: populate with your 360-degree frames (ordered). Example paths in public/assets/tshirt-360/frame_001.png
+    images360: [],
     description: 'Soft premium cotton t-shirt with custom designs, perfect for events, branding, or personal style',
     customizationOptions: {
       colors: ['#FFFFFF', '#000000', '#FF6B6B', '#4ECDC4', '#FFD93D', '#95E1D3', '#6C5CE7', '#FDA7DF'],

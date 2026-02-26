@@ -1,4 +1,26 @@
 /**
+ * Component Exports Index (clean)
+ *
+ * This reference lists primary components available for import.
+ */
+
+// MAIN COMPONENTS
+export { DesignAssistantHub } from './DesignAssistantHub';
+export { AdvancedCustomizer } from './AdvancedCustomizer';
+export { EffectsEditor } from './EffectsEditor';
+export { LayerBlendingEditor } from './LayerBlendingEditor';
+
+// TYPE EXPORTS
+export type {
+  Layer,
+  CustomizationState,
+  EffectState,
+  BlendingState,
+} from './types';
+
+// USAGE
+// import { AdvancedCustomizer } from '@/app/components';
+/**
  * Enhanced Customization Suite - Complete Export Index
  * 
  * This file demonstrates how to import and use all new components
@@ -83,8 +105,8 @@ export default function TabbedDesign() {
     <Tabs defaultValue="design">
       <TabsList className="grid w-full grid-cols-4">
         <TabsTrigger value="design">Design</TabsTrigger>
-        <TabsTrigger value="effects">Effects</TabsTrigger>
         <TabsTrigger value="blend">Blend</TabsTrigger>
+        // 5. AI Design Assistant (REMOVED)
         <TabsTrigger value="ai">AI</TabsTrigger>
       </TabsList>
       
@@ -100,8 +122,7 @@ export default function TabbedDesign() {
       <TabsContent value="ai">
         <AIBot productType="tshirt" />
       </TabsContent>
-    </Tabs>
-  );
+          // AIBot removed
 }
 
 // Example 4: Product-specific integration
@@ -121,7 +142,7 @@ export function TShirtProductPage() {
         }}
       />
       <AddToCartButton />
-    </div>
+          // AIBot removed
   );
 }
 
@@ -130,7 +151,7 @@ export default function App() {
   return (
     <div>
       <Header />
-      <MainContent />
+              {/* AIBot removed */}
       <Footer />
       <AIBot productType="general" /> {/* Floating widget */}
     </div>
@@ -158,7 +179,7 @@ COMPONENT FEATURES:
    ├── Shape Layers (3 types)
    ├── Pattern Layers (4 types)
    ├── Layer Properties Editor
-   ├── Grid System
+                {/* AI tab removed */}
    ├── Preview Mode
    └── JSON Export
 
@@ -173,13 +194,7 @@ COMPONENT FEATURES:
    ├── 16 Blend Modes
    ├── 6 Presets
    ├── Color Picker
-   ├── Opacity Control
-   └── CSS Export
-
-5. AIBot (FIXED)
-   ├── Chat Messages
-   ├── Design Suggestions
-   ├── Custom Design Creation
+              {/* AIBot removed */}
    ├── Proper Error Handling
    └── Authentication
 
@@ -192,7 +207,7 @@ COMPONENT FEATURES:
 /*
 
 IMPORT PATHS:
-  import { ComponentName } from '@/app/components/ComponentName';
+              {/* AIBot removed */}
 
 COMPONENT SIZES:
   • AdvancedCustomizer: Large (full-width recommended)

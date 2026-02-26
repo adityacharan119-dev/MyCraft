@@ -1,10 +1,10 @@
-# MyCraft - PostgreSQL & AI Bot Setup Guide
+# MyCraft - PostgreSQL Setup Guide
 
 ## Summary of Changes
 
 Your MyCraft website has been upgraded with:
 1. **PostgreSQL Database** - Migrated from SQLite for better scalability
-2. **AI Bot Assistant** - Provides design suggestions and creates custom designs
+2. **(Removed) AI Bot Assistant** - AI bot has been removed from this project
 
 ---
 
@@ -90,53 +90,7 @@ npm install
 
 ---
 
-## Part 2: AI Bot Setup
-
-### Prerequisites
-- OpenAI API Key (get one from https://platform.openai.com/api-keys)
-
-### Step 1: Add OpenAI API Key
-
-Update your `.env` file:
-```
-OPENAI_API_KEY=sk-your-api-key-here
-```
-
-### Step 2: Understanding AI Bot Features
-
-The AI Bot provides:
-
-1. **Chat Interface** - Real-time conversation with design suggestions
-2. **Design Suggestions** - Tailored to product type (T-shirt, Pillow, Chain)
-3. **Custom Design Creation** - Generate designs based on customer requirements
-4. **Design Improvements** - Get feedback on existing designs
-
-### Step 3: Frontend Integration
-
-The AIBot component has already been added to your project at:
-```
-src/app/components/AIBot.tsx
-```
-
-To use it in your pages, add this to your component:
-
-```tsx
-import AIBot from '@/app/components/AIBot';
-
-export function YourComponent() {
-  return (
-    <div>
-      {/* Your content */}
-      <AIBot 
-        productType="tshirt"
-        onDesignSuggestion={(design) => {
-          console.log('New design suggestion:', design);
-        }}
-      />
-    </div>
-  );
-}
-```
+<!-- AI bot removed: previous setup instructions were here -->
 
 ---
 
@@ -144,14 +98,7 @@ export function YourComponent() {
 
 ### New Tables Created:
 
-1. **ai_chat_history** - Stores chat messages between users and AI
-   - Tracks conversation type (general, design)
-   - Stores timestamps for each interaction
-
-2. **design_suggestions** - Stores generated design suggestions
-   - Linked to user
-   - Product type specific
-   - Includes design specifications in JSON format
+- No AI-specific tables are created in this release. The database includes core tables for products, users, and orders.
 
 ### Existing Tables (Migrated to PostgreSQL):
 - `users` - User accounts and authentication
@@ -163,29 +110,7 @@ export function YourComponent() {
 
 ## Part 4: API Endpoints
 
-### AI Bot Endpoints
-
-**POST /api/ai/chat**
-- Send a message to the AI bot
-- Returns: `{ message, response, conversationType }`
-
-**GET /api/ai/chat-history**
-- Get user's chat history (last 50 messages)
-- Returns: Array of chat messages
-
-**GET /api/ai/suggestions/:productType**
-- Get design suggestions for a product type
-- Returns: `{ text, specs }`
-
-**POST /api/ai/create-design**
-- Create custom design based on requirements
-- Body: `{ productType, requirements, style, colors }`
-- Returns: `{ success, design, message }`
-
-**POST /api/ai/product-suggestions**
-- Get improvement suggestions for a design
-- Body: `{ productType, currentDesign }`
-- Returns: `{ suggestions: Array }`
+<!-- AI endpoints removed -->
 
 ---
 
@@ -221,10 +146,7 @@ sudo service postgresql restart
 psql -U customcraft_user -d customcraft -h localhost
 ```
 
-### OpenAI API Issues
-- Verify your API key is valid
-- Check your OpenAI account has sufficient credits
-- Ensure the key is properly added to `.env`
+<!-- OpenAI integration removed; no API key required -->
 
 ### Database Migration Issues
 If tables don't exist on first run:
@@ -240,7 +162,7 @@ psql -U customcraft_user -d customcraft -f schema.sql
 
 1. **Index Important Columns** - For large datasets, add indexes to frequently queried fields
 2. **Connection Pooling** - Already configured in backend (pg Pool)
-3. **Cache AI Responses** - Consider caching common design suggestions
+3. **Cache Responses** - Consider caching common product data responses
 4. **Backup Database** - Regular backups recommended for production
    ```bash
    pg_dump -U customcraft_user customcraft > backup.sql
@@ -255,17 +177,15 @@ psql -U customcraft_user -d customcraft -f schema.sql
 3. Enable SSL/TLS for database connections in production
 4. Restrict API keys and never commit them to version control
 5. Use HTTPS in production
-6. Implement rate limiting for AI endpoints
+6. Implement rate limiting for sensitive endpoints
 
 ---
 
 ## Next Steps
 
 1. ✅ Database is set up - PostgreSQL ready
-2. ✅ AI Bot endpoints are configured
-3. ✅ Frontend component is created
-4. ⏭️ Integrate AIBot component into your pages
-5. ⏭️ Test the AI functionality
+2. ✅ Frontend and backend are configured
+3. ⏭️ Test the application locally
 6. ⏭️ Deploy to production
 
 ---

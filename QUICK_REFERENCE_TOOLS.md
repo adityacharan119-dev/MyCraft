@@ -16,7 +16,6 @@ export default function CustomizePage() {
 import AdvancedCustomizer from '@/app/components/AdvancedCustomizer';
 import EffectsEditor from '@/app/components/EffectsEditor';
 import LayerBlendingEditor from '@/app/components/LayerBlendingEditor';
-import AIBot from '@/app/components/AIBot';
 
 export default function DesignPage() {
   return (
@@ -24,7 +23,6 @@ export default function DesignPage() {
       <AdvancedCustomizer />
       <EffectsEditor />
       <LayerBlendingEditor />
-      <AIBot productType="tshirt" />
     </div>
   );
 }
@@ -47,7 +45,7 @@ export default function TabbedDesign() {
       <TabsContent value="layers"><AdvancedCustomizer /></TabsContent>
       <TabsContent value="effects"><EffectsEditor /></TabsContent>
       <TabsContent value="blend"><LayerBlendingEditor /></TabsContent>
-      <TabsContent value="ai"><AIBot productType="tshirt" /></TabsContent>
+      <TabsContent value="ai">{/* AI Assistant removed */}</TabsContent>
     </Tabs>
   );
 }
@@ -91,13 +89,7 @@ export default function TabbedDesign() {
 
 **Presets**: Fire, Neon, Shadow, Dream, Vintage, Frost
 
-### AIBot (Fixed)
-| Feature | Status |
-|---------|--------|
-| Chat | ✅ Working |
-| Suggestions | ✅ Working |
-| Design Creation | ✅ Working |
-| Error Handling | ✅ Improved |
+<!-- AI Assistant removed -->
 
 ---
 
