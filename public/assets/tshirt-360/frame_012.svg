@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
+  <rect width="100%" height="100%" fill="#fff"/>
+  <g fill="#eef2ff" stroke="#e5e7eb" stroke-width="6">
+    <path d="M170 120 Q250 155 330 120 L470 120 Q550 155 630 120 L630 390 Q620 400 580 420 L220 420 Q180 400 170 390 Z"/>
+  </g>
+  <text x="50%" y="90%" font-size="20" fill="#9ca3af" text-anchor="middle">frame 12</text>
+</svg>

@@ -5,13 +5,21 @@ interface Props {
   width?: number;
   height?: number;
   customization?: any; // design overlay data (text, color, etc.)
+  designImage?: string | null;
+  designPos?: { x: number; y: number };
+  designScale?: number;
+  onUpdateDesignPos?: (pos: { x: number; y: number }) => void;
+  onUpdateTextPos?: (pos: { x: number; y: number }) => void;
 }
 
-export default function TShirt360Preview({ images = [], width = 500, height = 500, customization }: Props) {
+export default function TShirt360Preview(props: Props) {
+  const { images = [], width = 500, height = 500, customization, designImage, designPos, designScale = 1, onUpdateDesignPos, onUpdateTextPos } = props;
   const [frame, setFrame] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const startX = useRef<number | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const dragTarget = useRef<'design' | 'text' | null>(null);
+  const startPos = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     if (!images.length) return;
@@ -24,6 +32,50 @@ export default function TShirt360Preview({ images = [], width = 500, height = 50
   const onDown = (e: React.MouseEvent) => {
     setIsDragging(true);
     startX.current = e.clientX;
+  };
+
+  // Overlay drag handlers (design/text)
+  const onOverlayMouseDown = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    if (designImage) {
+      dragTarget.current = 'design';
+      startPos.current = { x, y };
+    } else if (customization?.text) {
+      dragTarget.current = 'text';
+      startPos.current = { x, y };
+    }
+    setIsDragging(true);
+  };
+
+  const onOverlayMouseMove = (e: React.MouseEvent) => {
+    if (!dragTarget.current || !startPos.current) return;
+    e.stopPropagation();
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const dx = x - startPos.current.x;
+    const dy = y - startPos.current.y;
+    startPos.current = { x, y };
+    if (dragTarget.current === 'design' && onUpdateDesignPos) {
+      const cur = designPos || { x: width / 2, y: height / 2 };
+      onUpdateDesignPos({ x: cur.x + dx, y: cur.y + dy });
+    }
+    if (dragTarget.current === 'text' && onUpdateTextPos) {
+      const cur = customization?.textPosition || { x: width / 2, y: height / 2 };
+      onUpdateTextPos({ x: cur.x + dx, y: cur.y + dy });
+    }
+  };
+
+  const onOverlayMouseUp = (e: React.MouseEvent) => {
+    dragTarget.current = null;
+    startPos.current = null;
+    setIsDragging(false);
+    e.stopPropagation();
   };
 
   const onUp = () => {
@@ -66,17 +118,40 @@ export default function TShirt360Preview({ images = [], width = 500, height = 50
         </div>
       )}
 
-      {/* Design overlay: simple text render for now */}
-      {customization && customization.text && (
-        <div
+      {/* Design overlay: image and text positioned by parent */}
+      {designImage && (
+        <img
+          src={designImage}
+          alt="design"
+          onMouseDown={onOverlayMouseDown}
+          onMouseMove={onOverlayMouseMove}
+          onMouseUp={onOverlayMouseUp}
           style={{
             position: 'absolute',
-            left: '50%',
-            top: '50%',
+            left: (designPos?.x ?? width / 2) + 'px',
+            top: (designPos?.y ?? height / 2) + 'px',
             transform: 'translate(-50%, -50%)',
-            pointerEvents: 'none',
+            width: `${200 * (designScale || 1)}px`,
+            pointerEvents: 'auto',
+            cursor: 'move',
+            userSelect: 'none'
+          }}
+        />
+      )}
+      {customization && customization.text && (
+        <div
+          onMouseDown={onOverlayMouseDown}
+          onMouseMove={onOverlayMouseMove}
+          onMouseUp={onOverlayMouseUp}
+          style={{
+            position: 'absolute',
+            left: (customization.textPosition?.x ?? width / 2) + 'px',
+            top: (customization.textPosition?.y ?? height / 2) + 'px',
+            transform: 'translate(-50%, -50%)',
+            pointerEvents: 'auto',
             textAlign: 'center',
             whiteSpace: 'pre-wrap',
+            cursor: 'move'
           }}
         >
           <span

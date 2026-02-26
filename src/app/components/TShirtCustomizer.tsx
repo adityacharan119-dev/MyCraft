@@ -19,6 +19,7 @@ interface TShirtCustomizerProps {
 export function TShirtCustomizer({ product, onBack }: TShirtCustomizerProps) {
   const { addToCart } = useCart();
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
   
   const [customization, setCustomization] = useState<CustomizationData>({
     color: product.customizationOptions.colors?.[0] || '#FFFFFF',
@@ -29,9 +30,20 @@ export function TShirtCustomizer({ product, onBack }: TShirtCustomizerProps) {
     textPosition: { x: 250, y: 250 },
   });
 
+  const [showPreview, setShowPreview] = useState(false);
+  const [designImage, setDesignImage] = useState<string | null>(null);
+  const [designPos, setDesignPos] = useState({ x: 250, y: 200 });
+  const [designScale, setDesignScale] = useState(1);
+  const draggingRef = useRef<{ type: 'design' | 'text' | null; offsetX: number; offsetY: number }>({ type: null, offsetX: 0, offsetY: 0 });
+
   useEffect(() => {
     drawCanvas();
   }, [customization]);
+
+  useEffect(() => {
+    // redraw when design or positions change
+    drawCanvas();
+  }, [designImage, designPos, designScale, showPreview]);
 
   const drawCanvas = () => {
     const canvas = canvasRef.current;
@@ -42,6 +54,10 @@ export function TShirtCustomizer({ product, onBack }: TShirtCustomizerProps) {
 
     // Clear canvas
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Fill background (light neutral)
+    ctx.fillStyle = '#f6f7fb';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     // Draw based on product type
     if (product.type === 'pet-bowl') {
@@ -85,34 +101,30 @@ export function TShirtCustomizer({ product, onBack }: TShirtCustomizerProps) {
       ctx.strokeStyle = customization.color || '#FFFFFF';
       ctx.stroke();
     } else {
-      // Default t-shirt drawing
-      ctx.fillStyle = customization.color || '#FFFFFF';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      // Draw a simple t-shirt outline
-      ctx.strokeStyle = '#cccccc';
-      ctx.lineWidth = 2;
+      // T-shirt / Hoodie body (filled shape)
+      ctx.save();
+      const baseX = 50, baseY = 40, w = 400, h = 420;
+      // draw body
       ctx.beginPath();
-      // Body
-      ctx.moveTo(100, 100);
-      ctx.lineTo(100, 400);
-      ctx.lineTo(400, 400);
-      ctx.lineTo(400, 100);
-      // Neck
-      ctx.moveTo(200, 100);
-      ctx.lineTo(200, 50);
-      ctx.lineTo(300, 50);
-      ctx.lineTo(300, 100);
-      // Sleeves
-      ctx.moveTo(100, 100);
-      ctx.lineTo(50, 150);
-      ctx.lineTo(50, 200);
-      ctx.lineTo(100, 200);
-      ctx.moveTo(400, 100);
-      ctx.lineTo(450, 150);
-      ctx.lineTo(450, 200);
-      ctx.lineTo(400, 200);
+      ctx.moveTo(baseX + 60, baseY + 40);
+      ctx.lineTo(baseX + 60, baseY + h - 60);
+      ctx.lineTo(baseX + w - 60, baseY + h - 60);
+      ctx.lineTo(baseX + w - 60, baseY + 40);
+      // neck
+      ctx.moveTo(baseX + 140, baseY + 40);
+      ctx.quadraticCurveTo(baseX + 200, baseY, baseX + 260, baseY + 40);
+      // sleeves
+      ctx.moveTo(baseX + 60, baseY + 40);
+      ctx.quadraticCurveTo(baseX + 10, baseY + 80, baseX + 60, baseY + 120);
+      ctx.moveTo(baseX + w - 60, baseY + 40);
+      ctx.quadraticCurveTo(baseX + w - 10, baseY + 80, baseX + w - 60, baseY + 120);
+      ctx.closePath();
+      ctx.fillStyle = customization.color || '#FFFFFF';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#d1d5db';
       ctx.stroke();
+      ctx.restore();
     }
 
     // Draw text for all product types
@@ -126,6 +138,19 @@ export function TShirtCustomizer({ product, onBack }: TShirtCustomizerProps) {
         customization.textPosition?.x || 250,
         customization.textPosition?.y || (product.type === 'pet-bowl' ? 200 : product.type === 'mug' ? 250 : 250)
       );
+    }
+
+    // Draw uploaded design image if present
+    if (designImage) {
+      const img = new Image();
+      img.src = designImage;
+      img.onload = () => {
+        const baseW = 200 * designScale;
+        const baseH = (img.height / img.width) * baseW;
+        const x = designPos.x - baseW / 2;
+        const y = designPos.y - baseH / 2;
+        ctx.drawImage(img, x, y, baseW, baseH);
+      };
     }
   };
 
@@ -148,6 +173,71 @@ export function TShirtCustomizer({ product, onBack }: TShirtCustomizerProps) {
     });
   };
 
+    const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        setDesignImage(String(reader.result));
+        // reset position center
+        setDesignPos({ x: 250, y: 200 });
+        setShowPreview(true);
+      };
+      reader.readAsDataURL(file);
+    };
+
+    // Canvas mouse handlers for dragging design/text
+    const onCanvasMouseDown = (e: React.MouseEvent) => {
+      const rect = (canvasRef.current as HTMLCanvasElement).getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      // check design hit
+      if (designImage) {
+        const img = new Image();
+        img.src = designImage;
+        img.onload = () => {
+          const baseW = 200 * designScale;
+          const baseH = (img.height / img.width) * baseW;
+          const left = designPos.x - baseW / 2;
+          const top = designPos.y - baseH / 2;
+          if (x >= left && x <= left + baseW && y >= top && y <= top + baseH) {
+            draggingRef.current = { type: 'design', offsetX: x - designPos.x, offsetY: y - designPos.y };
+            return;
+          }
+        };
+      }
+      // check text hit
+      const ctx = canvasRef.current?.getContext('2d');
+      if (ctx && customization.text) {
+        ctx.font = `${customization.fontSize}px ${customization.font}`;
+        const metrics = ctx.measureText(customization.text);
+        const textW = metrics.width;
+        const textH = customization.fontSize;
+        const left = customization.textPosition.x - textW / 2;
+        const top = customization.textPosition.y - textH / 2;
+        if (x >= left && x <= left + textW && y >= top && y <= top + textH) {
+          draggingRef.current = { type: 'text', offsetX: x - customization.textPosition.x, offsetY: y - customization.textPosition.y };
+          return;
+        }
+      }
+    };
+
+    const onCanvasMouseMove = (e: React.MouseEvent) => {
+      if (!draggingRef.current.type) return;
+      const rect = (canvasRef.current as HTMLCanvasElement).getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      if (draggingRef.current.type === 'design') {
+        setDesignPos({ x: x - draggingRef.current.offsetX, y: y - draggingRef.current.offsetY });
+      } else if (draggingRef.current.type === 'text') {
+        setCustomization({ ...customization, textPosition: { x: x - draggingRef.current.offsetX, y: y - draggingRef.current.offsetY } });
+      }
+    };
+
+    const onCanvasMouseUp = () => {
+      draggingRef.current = { type: null, offsetX: 0, offsetY: 0 };
+    };
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-purple-50 via-white to-blue-50">
       <div className="container mx-auto px-4 py-8">
@@ -169,18 +259,34 @@ export function TShirtCustomizer({ product, onBack }: TShirtCustomizerProps) {
                 <h3 className="font-semibold text-lg">Live Preview</h3>
               </div>
                   <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-4 md:p-8 flex items-center justify-center">
-                    {product.type === 'tshirt' ? (
+                    {!showPreview ? (
+                      <div className="w-full h-full flex flex-col items-center justify-center gap-4">
+                        <div className="text-gray-600">Preview is hidden. Click Preview to see the product with your design.</div>
+                        <Button onClick={() => setShowPreview(true)} className="bg-purple-600 text-white">
+                          Preview
+                        </Button>
+                      </div>
+                    ) : product.type === 'tshirt' ? (
                       <TShirt360Preview
                         images={(product as any).images360 || []}
                         width={500}
                         height={500}
                         customization={customization}
+                        designImage={designImage}
+                        designPos={designPos}
+                        designScale={designScale}
+                        onUpdateDesignPos={(pos) => setDesignPos(pos)}
+                        onUpdateTextPos={(pos) => setCustomization({ ...customization, textPosition: pos })}
                       />
                     ) : (
                       <canvas
                         ref={canvasRef}
                         width={500}
                         height={500}
+                        onMouseDown={onCanvasMouseDown}
+                        onMouseMove={onCanvasMouseMove}
+                        onMouseUp={onCanvasMouseUp}
+                        onMouseLeave={onCanvasMouseUp}
                         className="max-w-full h-auto border-2 border-gray-300 rounded-lg shadow-md"
                       />
                     )}
@@ -315,6 +421,29 @@ export function TShirtCustomizer({ product, onBack }: TShirtCustomizerProps) {
                 <ShoppingCart className="mr-2 h-5 w-5" />
                 Add to Cart - ₹{product.basePrice.toFixed(2)}
               </Button>
+              <div className="mt-4">
+                <Label className="text-sm font-semibold">Upload Design</Label>
+                <input type="file" accept="image/*" onChange={handleFileUpload} className="mt-2" />
+                <div className="flex items-center gap-3 mt-3">
+                  <Label className="text-sm">Design Scale</Label>
+                  <input
+                    type="range"
+                    min={0.3}
+                    max={2}
+                    step={0.05}
+                    value={designScale}
+                    onChange={(e) => setDesignScale(Number(e.target.value))}
+                  />
+                </div>
+                <div className="flex gap-2 mt-3">
+                  <Button onClick={() => setShowPreview((s) => !s)} variant="ghost">
+                    {showPreview ? 'Hide Preview' : 'Preview'}
+                  </Button>
+                  <Button onClick={() => { setDesignImage(null); }} variant="outline">
+                    Remove Design
+                  </Button>
+                </div>
+              </div>
             </div>
           </motion.div>
         </div>
